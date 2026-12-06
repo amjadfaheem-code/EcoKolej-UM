@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoKolej — Campus Sustainability Dashboard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; min-height: 100vh; background-color: #f3f7f4; color: #1f2937; }
+
+        /* Sidebar */
+        .sidebar { width: 250px; background: linear-gradient(180deg, #065f46 0%, #047857 100%); color: white; padding: 24px 18px; display: flex; flex-direction: column; }
+        .logo { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+        .subtitle { font-size: 12px; color: #a7f3d0; margin-bottom: 28px; }
+        .nav-btn { background: transparent; border: none; color: #ecfdf5; text-align: left; padding: 12px 14px; border-radius: 8px; font-size: 15px; cursor: pointer; margin-bottom: 6px; transition: 0.2s; font-weight: 500; }
+        .nav-btn:hover, .nav-btn.active { background: rgba(255, 255, 255, 0.16); color: #ffffff; font-weight: 600; }
+        .user-box { margin-top: auto; background: rgba(0, 0, 0, 0.2); padding: 14px; border-radius: 10px; }
+        .user-box label { font-size: 11px; text-transform: uppercase; color: #a7f3d0; display: block; margin-bottom: 6px; }
+        .user-box select { width: 100%; padding: 8px; border-radius: 6px; border: none; font-weight: 600; color: #064e3b; }
+
+        /* Main Area */
+        .main { flex: 1; display: flex; flex-direction: column; }
+        .topbar { background: #064e3b; color: white; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+        .badge-pill { background: #10b981; color: #022c22; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+        .content { padding: 28px; max-width: 1150px; width: 100%; margin: 0 auto; }
+
+        /* Stats Cards */
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; color: #064e3b; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 28px; }
+        .card { border-radius: 14px; padding: 20px; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .card-green { background: linear-gradient(135deg, #10b981, #059669); }
+        .card-teal { background: linear-gradient(135deg, #0d9488, #0f766e); }
+        .card-amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .card-label { font-size: 13px; opacity: 0.9; margin-bottom: 6px; }
+        .card-value { font-size: 30px; font-weight: 800; }
+        .card-sub { font-size: 12px; margin-top: 6px; opacity: 0.9; }
+
+        /* Panels & Forms */
+        .panel { background: white; border-radius: 14px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 24px; }
+        .hidden { display: none; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 12px; }
+        input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+        button.primary { background: #059669; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+        button.primary:hover { background: #047857; }
+        button.claim-btn { background: #065f46; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        button.claim-btn:hover { background: #047857; }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #065f46; color: white; text-align: left; padding: 12px; font-size: 13px; }
+        td { padding: 12px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+        tr:hover { background: #f9fafb; }
+        .tag { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+        .tag-habit { background: #d1fae5; color: #065f46; }
+        .tag-surplus { background: #fef3c7; color: #92400e; }
+
+        /* AI Box */
+        .ai-reply { margin-top: 16px; background: #ecfdf5; border-left: 4px solid #059669; padding: 16px; border-radius: 8px; white-space: pre-wrap; line-height: 1.5; }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #064e3b; color: white; padding: 12px 18px; border-radius: 8px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: none; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">EcoKolej</div>
+    <div class="subtitle">UM Campus Sustainability</div>
+
+    <button class="nav-btn active" onclick="showTab('dashboard', this)">Dashboard</button>
+    <button class="nav-btn" onclick="showTab('habit', this)">Log Habit</button>
+    <button class="nav-btn" onclick="showTab('surplus', this)">Post Surplus Item</button>
+    <button class="nav-btn" onclick="showTab('ai', this)">Ask EcoAI (ILMU)</button>
+
+    <div class="user-box">
+        <label for="activeUserSelect">Active Resident</label>
+        <select id="activeUserSelect" onchange="updateTopBar()"></select>
+    </div>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <div id="topUserInfo">Loading resident profile...</div>
+        <div id="topUserBadge" class="badge-pill">Eco Starter</div>
+    </div>
+
+    <div class="content">
+        <!-- Quick Stats -->
+        <div class="section-title">Quick Stats</div>
+        <div class="stats-grid">
+            <div class="card card-green">
+                <div class="card-label">Your EcoPoints</div>
+                <div class="card-value" id="statUserPoints">0 pts</div>
+                <div class="card-sub" id="statUserKolej">Kolej Kediaman</div>
+            </div>
+            <div class="card card-teal">
+                <div class="card-label">Total Campus Impact</div>
+                <div class="card-value" id="statCampusPoints">0 pts</div>
+                <div class="card-sub" id="statTotalUsers">0 registered residents</div>
+            </div>
+            <div class="card card-amber">
+                <div class="card-label">Surplus Items Available</div>
+                <div class="card-value" id="statSurplus">0 items</div>
+                <div class="card-sub">Ready for kolej block pickup</div>
+            </div>
+        </div>
+
+        <!-- Tab 1: Dashboard Records Table -->
+        <div id="tab-dashboard" class="panel">
+            <div class="section-title">Active Community Records</div>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Details & Status</th>
+                    <th>Author</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="recordsTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Tab 2: Log Habit -->
+        <div id="tab-habit" class="panel hidden">
+            <div class="section-title">Log Daily Eco-Habit</div>
+            <div class="form-grid">
+                <div>
+                    <label>Habit Description</label>
+                    <input type="text" id="habitTitle" placeholder="e.g., Used reusable tumbler at cafe">
+                </div>
+                <div>
+                    <label>Category</label>
+                    <select id="habitCategory">
+                        <option value="Zero Waste">Zero Waste (+15 pts)</option>
+                        <option value="Transport">Green Transport (+20 pts)</option>
+                        <option value="Energy">Energy Saving (+10 pts)</option>
+                    </select>
+                </div>
+            </div>
+            <button class="primary" onclick="submitHabit()">Submit Habit Log</button>
+        </div>
+
+        <!-- Tab 3: Post Surplus Item -->
+        <div id="tab-surplus" class="panel hidden">
+            <div class="section-title">Share Surplus Item or Food</div>
+            <div class="form-grid">
+                <div>
+                    <label>Item Name</label>
+                    <input type="text" id="surplusTitle" placeholder="e.g., Extra Nasi Lemak / Study Lamp">
+                </div>
+                <div>
+                    <label>Pickup Location</label>
+                    <input type="text" id="surplusLocation" placeholder="e.g., KK12 Block B Lobby">
+                </div>
+            </div>
+            <button class="primary" onclick="submitSurplus()">Post Surplus Item</button>
+        </div>
+
+        <!-- Tab 4: Ask EcoAI -->
+        <div id="tab-ai" class="panel hidden">
+            <div class="section-title">Ask EcoAI Sustainability Assistant</div>
+            <textarea id="aiPrompt" rows="3" placeholder="Ask for tips on reducing dorm waste, saving electricity, or organizing a kolej green event..."></textarea>
+            <button class="primary" onclick="askAI()">Ask EcoAI</button>
+            <div id="aiResponseBox" class="ai-reply hidden"></div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    let appData = { users: [], records: [], totalPoints: 0, availableSurplus: 0 };
+
+    function showTab(tabName, btn) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + tabName).classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    async function loadData() {
+        const res = await fetch('/api/data');
+        appData = await res.json();
+
+        const select = document.getElementById('activeUserSelect');
+        const currentVal = select.value;
+        select.innerHTML = '';
+        appData.users.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.userId;
+            opt.textContent = `${u.userId} — ${u.name} (${u.role})`;
+            select.appendChild(opt);
+        });
+        if (currentVal) select.value = currentVal;
+
+        document.getElementById('statCampusPoints').textContent = appData.totalPoints + ' pts';
+        document.getElementById('statTotalUsers').textContent = appData.totalUsers + ' registered residents';
+        document.getElementById('statSurplus').textContent = appData.availableSurplus + ' items';
+
+        updateTopBar();
+        renderTable();
+    }
+
+    function updateTopBar() {
+        const selectedId = document.getElementById('activeUserSelect').value;
+        const user = appData.users.find(u => u.userId === selectedId) || appData.users[0];
+        if (!user) return;
+
+        document.getElementById('topUserInfo').textContent = `Logged in: ${user.name} (${user.userId} • ${user.kolej})`;
+        document.getElementById('topUserBadge').textContent = user.badge;
+        document.getElementById('statUserPoints').textContent = user.points + ' pts';
+        document.getElementById('statUserKolej').textContent = `${user.kolej} (${user.role})`;
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('recordsTableBody');
+        tbody.innerHTML = '';
+        appData.records.forEach(r => {
+            const tr = document.createElement('tr');
+            const tagClass = r.type === 'HABIT' ? 'tag-habit' : 'tag-surplus';
+            const actionHtml = r.claimable
+                ? `<button class="claim-btn" onclick="claimItem('${r.recordId}')">Claim (+10 pts)</button>`
+                : '-';
+
+            tr.innerHTML = `
+                    <td><strong>${r.recordId}</strong></td>
+                    <td><span class="tag ${tagClass}">${r.type}</span></td>
+                    <td>${r.summary}</td>
+                    <td>${r.authorId}</td>
+                    <td>${r.date}</td>
+                    <td>${actionHtml}</td>
+                `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function submitHabit() {
+        const userId = document.getElementById('activeUserSelect').value;
+        const title = document.getElementById('habitTitle').value.trim();
+        const category = document.getElementById('habitCategory').value;
+        if (!title) return showToast('Please enter a habit description.');
+
+        const points = category === 'Transport' ? 20 : (category === 'Energy' ? 10 : 15);
+        const body = `userId=${encodeURIComponent(userId)}&title=${encodeURIComponent(title)}&category=${encodeURIComponent(category)}&points=${points}`;
+
+        const res = await fetch('/api/habit', { method: 'POST', body });
+        const data = await res.json();
+        showToast(data.message);
+        if (data.ok) {
+            document.getElementById('habitTitle').value = '';
+            await loadData();
+            showTab('dashboard', document.querySelector('.nav-btn'));
+        }
+    }
+
+    async function submitSurplus() {
+        const userId = document.getElementById('activeUserSelect').value;
+        const title = document.getElementById('surplusTitle').value.trim();
+        const location = document.getElementById('surplusLocation').value.trim();
+        if (!title || !location) return showToast('Please fill in both item name and pickup location.');
+
+        const body = `userId=${encodeURIComponent(userId)}&title=${encodeURIComponent(title)}&location=${encodeURIComponent(location)}`;
+        const res = await fetch('/api/surplus', { method: 'POST', body });
+        const data = await res.json();
+        showToast(data.message);
+        if (data.ok) {
+            document.getElementById('surplusTitle').value = '';
+            document.getElementById('surplusLocation').value = '';
+            await loadData();
+            showTab('dashboard', document.querySelector('.nav-btn'));
+        }
+    }
+
+    async function claimItem(recordId) {
+        const claimerId = document.getElementById('activeUserSelect').value;
+        const body = `recordId=${encodeURIComponent(recordId)}&claimerId=${encodeURIComponent(claimerId)}`;
+        const res = await fetch('/api/claim', { method: 'POST', body });
+        const data = await res.json();
+        showToast(data.message);
+        if (data.ok) await loadData();
+    }
+
+    async function askAI() {
+        const prompt = document.getElementById('aiPrompt').value.trim();
+        if (!prompt) return showToast('Type a question for EcoAI first.');
+
+        const box = document.getElementById('aiResponseBox');
+        box.classList.remove('hidden');
+        box.textContent = 'EcoAI is thinking...';
+
+        const res = await fetch('/api/ai', { method: 'POST', body: `prompt=${encodeURIComponent(prompt)}` });
+        const data = await res.json();
+        box.textContent = data.reply;
+    }
+
+    loadData();
+</script>
+</body>
+</html>

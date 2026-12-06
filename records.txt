@@ -1,0 +1,4 @@
+HABIT|R001|U001|Used reusable tumbler at Bayu Cafe|2026-12-05|Zero Waste|15
+HABIT|R002|U002|Walked to FSKTM instead of Grab|2026-12-06|Transport|20
+SURPLUS|R003|U003|Desk Study Lamp|2026-12-06|KK12 Block B Lobby|true|U001
+SURPLUS|R004|U001|Extra Packed Nasi Lemak (2 boxes)|2026-12-06|KK12 Cafe|true|U001
