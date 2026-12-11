@@ -1,6 +1,9 @@
 🌱 EcoKolej-UM
 **Campus Sustainability, Habit Tracking & Zero-Waste Surplus Sharing Platform**
 
+HERE IS THE LINK TO OUR PROJECT REPORT:
+https://drive.google.com/drive/folders/1TbnI-1AJBhqgkRIGUlKPAM06W9ujZi73
+
 EcoKolej-UM is a dual-mode (CLI + Built-in HTTP Web Dashboard) Java application built with pure Object-Oriented Programming principles for residential college communities at Universiti Malaya.
 
 
